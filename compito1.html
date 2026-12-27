@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Frasi italiane | Prova delle istruzioni</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#172e31;font:17px/1.5 system-ui,sans-serif}
+main{width:min(720px,94%);margin:3vh auto}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1,h2,.phrase{font-family:Georgia,serif;line-height:1.26;font-weight:normal}h1{font-size:30px;margin:12px 0}h2{font-size:26px;margin:0 0 16px}
+section{padding:clamp(16px,4vw,36px);background:white;border:1px solid #d6ddd7;border-radius:16px;margin:12px 0}
+progress{accent-color:#136556;width:100%;height:9px}small,footer,aside{font-size:14px;color:#40585b}
+button,select,textarea{font:inherit;border:1px solid #aebeb8;border-radius:9px;padding:10px;background:white;color:inherit;max-width:100%}
+button{cursor:pointer;min-height:44px}button:hover{background:#eff6ef}button:disabled{opacity:.42;cursor:default}
+.primary,button[aria-pressed=true]{background:#135c50;color:white;border-color:#135c50}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #bf7723;outline-offset:3px}
+.phrase{font-size:clamp(22px,4vw,30px);margin:10px 0 26px}.rating{display:flex;gap:7px;margin:8px 0}.rating button{flex:1}
+select,textarea{width:100%;margin:7px 0}nav{margin-top:20px}summary{cursor:pointer}label{display:block;margin-top:16px}
+#msg{color:#8f391a;min-height:1.5em;margin:4px 0}#unknown{font-size:15px;margin-top:10px}
+[hidden]{display:none!important}li{margin-bottom:9px}footer{margin-top:15px}details{margin-top:14px}
+</style></head>
+<body><main><header><h1>Frasi italiane</h1><small>Prova delle istruzioni</small></header>
+<progress id="progress" value="0" max="1"></progress><small id="status"></small>
+<section id="intro"><h2>Ti suona naturale?</h2>
+<p>Leggi una frase alla volta. Alcune frasi sono insolite di proposito. Non devi correggerle: ci interessa la tua prima impressione, non una regola di grammatica.</p>
+<ol><li>Giudica la frase così com’è, senza aggiungere parole o inventare una situazione speciale. Non consultare altre persone o dizionari.</li>
+<li>Usa la scala da <b>1</b> (per niente naturale) a <b>5</b> (del tutto naturale). Se hai dubbi scegli <b>3</b>. Se non conosci la parola, puoi dirlo.</li>
+<li>Se una frase ti sembra naturale, a volte ti chiederemo in che senso hai interpretato una delle parole. Per esempio, in «Ho ordinato due tè», «tè» può indicare due bevande servite oppure due varietà di tè. Scegli la risposta che si avvicina di più a quello che avevi in mente. Se non sai decidere, scegli «Non saprei».</li></ol>
+<p>Ogni tanto ritroverai parole già viste. Valuta ogni frase per conto suo. Puoi interrompere quando vuoi.</p>
+<aside>Non scrivere nomi o dati personali. Questo file funziona senza Internet e non invia nulla. Per fare una pausa, scarica le risposte prima di chiudere. Quando riapri, usa «Riprendi da file». Alla fine restituisci soltanto il file delle risposte a chi ti ha invitato.</aside>
+<nav><button class="primary" id="start">Inizia</button></nav></section>
+<section id="card" hidden><small id="number"></small><p class="phrase" id="phrase" tabindex="-1"></p>
+<b>Quanto ti sembra naturale?</b><div class="rating" id="ratings" role="group" aria-label="Naturalezza"></div>
+<header><small>1 · Per niente</small><small>3 · Ho dubbi</small><small>5 · Del tutto</small></header>
+<button id="unknown">Non conosco la parola</button>
+<label id="meaning" hidden><span id="meaningq"></span><select id="sense"></select></label>
+<details id="details"><summary>Nota facoltativa</summary><textarea id="note" rows="2" maxlength="400" aria-label="Nota facoltativa" placeholder="Un altro significato, un dubbio, un uso particolare…"></textarea></details>
+<nav><button id="back">Indietro</button><button id="help">Istruzioni</button><button id="next" class="primary">Avanti</button></nav></section>
+<section id="rest" hidden><h2 id="heading"></h2><p id="message"></p><nav><button id="review">Rivedi</button><button class="primary" id="resume">Continua</button></nav></section>
+<p role="status" id="msg"></p><footer><button id="save">Scarica le risposte</button><button id="open">Riprendi da file</button><input type="file" id="file" accept=".json" hidden></footer>
+</main><script>
+"use strict";
+const rows=[{"id": "9ea6e344c676", "sentence": "Fra le macerie c’è vetro.", "menu": "s", "target": "vetro"}, {"id": "fc4eb098764f", "sentence": "Ho lasciato il telefono in cucina.", "menu": "x"}, {"id": "7e34b1e4afc7", "sentence": "Davanti alla scuola c’è bicicletta.", "menu": "s", "target": "bicicletta"}, {"id": "1944bf4b8f59", "sentence": "Nella tazza è rimasto molto latte.", "menu": "s", "target": "latte"}, {"id": "334a20d8bbf2", "sentence": "Per la festa abbiamo spostato dei tavoli.", "menu": "p", "target": "tavoli"}, {"id": "63d651944e4a", "sentence": "Prima della partenza c’era molta paura.", "menu": "s", "target": "paura"}, {"id": "9cc466d52a98", "sentence": "Nel laboratorio hanno usato tre farine per il pane.", "menu": "p", "target": "farine"}, {"id": "ece287f3376c", "sentence": "Ieri noi sono usciti presto.", "menu": "x"}, {"id": "8d22af9ebba7", "sentence": "Nel laboratorio hanno usato delle farine per il pane.", "menu": "p", "target": "farine"}, {"id": "4b02e833ea8d", "sentence": "Davanti alla scuola c’è molta bicicletta.", "menu": "s", "target": "bicicletta"}, {"id": "235b47d99311", "sentence": "Al bar hanno ordinato tre latti.", "menu": "p", "target": "latti"}, {"id": "1c48340d8dea", "sentence": "Fra le macerie c’è molto vetro.", "menu": "s", "target": "vetro"}, {"id": "b04ecbf91558", "sentence": "Sotto il portico c’è tavolo.", "menu": "s", "target": "tavolo"}, {"id": "45c1fad9fd91", "sentence": "Nel diario ha descritto tre paure della sua infanzia.", "menu": "p", "target": "paure"}, {"id": "5bb3d379f5a6", "sentence": "Nel cortile hanno lasciato tre biciclette.", "menu": "p", "target": "biciclette"}, {"id": "867b4e5d8b10", "sentence": "Sotto il portico c’è molto tavolo.", "menu": "s", "target": "tavolo"}, {"id": "d7de5d27b0c7", "sentence": "Nella dispensa è rimasta farina.", "menu": "s", "target": "farina"}, {"id": "e81633b18ac8", "sentence": "Sul tetto ci sono due gatti.", "menu": "x"}, {"id": "105c77c77d78", "sentence": "Nel diario ha descritto delle paure della sua infanzia.", "menu": "p", "target": "paure"}, {"id": "502aae6ee32f", "sentence": "Al bar hanno ordinato dei latti.", "menu": "p", "target": "latti"}, {"id": "8e4439f4ff08", "sentence": "Durante la grandinata si sono rotti tre vetri.", "menu": "p", "target": "vetri"}, {"id": "7a81b7907f08", "sentence": "Nel cortile hanno lasciato delle biciclette.", "menu": "p", "target": "biciclette"}, {"id": "dbb6199124ff", "sentence": "Nella dispensa è rimasta molta farina.", "menu": "s", "target": "farina"}, {"id": "f9394faed841", "sentence": "Per la festa abbiamo spostato tre tavoli.", "menu": "p", "target": "tavoli"}, {"id": "fc3153838f0b", "sentence": "Durante la grandinata si sono rotti dei vetri.", "menu": "p", "target": "vetri"}, {"id": "b214bb75b380", "sentence": "Nella tazza è rimasto latte.", "menu": "s", "target": "latte"}, {"id": "1942bb4f01ca", "sentence": "Prima della partenza c’era paura.", "menu": "s", "target": "paura"}, {"id": "617f0ac19258", "sentence": "Questa strada sono lunga.", "menu": "x"}], version="IT3-5b049e4e74b9", size=7, el=id=>document.getElementById(id);
+const menus={s:["Una quantità, una qualità o uno stato","Una persona, una cosa o un episodio","Parti o materiale ricavato da qualcosa","Un altro significato o un uso particolare","Non saprei"],
+p:["Persone, cose o episodi distinti","Tipi o varietà","Porzioni, dosi o confezioni","Un altro significato o un uso particolare","Non saprei"]};
+let answers=rows.map(r=>({id:r.id,rating:null,sense:"",note:""})),pos=0,dirty=false;
+const needed=(a,i)=>rows[i].menu!=="x"&&[4,5].includes(a.rating);
+const valid=(a,i)=>a.rating!==null&&(!needed(a,i)||a.sense!=="");
+const tell=t=>el("msg").textContent=t;
+function refreshStatus(){const n=answers.filter(valid).length;el("progress").value=n/rows.length;el("status").textContent=n+" di "+rows.length+" risposte complete";el("save").disabled=!answers.some(a=>a.rating!==null||a.note)}
+function page(id){for(const key of ["intro","card","rest"])el(key).hidden=key!==id;tell("");refreshStatus()}
+function update(){const a=answers[pos];for(const b of document.querySelectorAll("[data-score]"))b.setAttribute("aria-pressed",String(String(a.rating)===b.dataset.score));
+el("meaning").hidden=!needed(a,pos);refreshStatus();tell("")}
+function show(){page("card");const r=rows[pos],a=answers[pos];el("number").textContent="Parte "+(1+Math.floor(pos/size))+" di 4 · Frase "+(pos%size+1)+" di "+size;
+el("phrase").textContent=r.sentence;el("meaningq").textContent=r.target?"In questa frase, che cosa indica la parola «"+r.target+"»?":"";el("sense").replaceChildren(new Option("Scegli una risposta…",""),...(menus[r.menu]||[]).map(t=>new Option(t,t)));
+el("sense").value=a.sense;el("note").value=a.note;el("details").open=!!a.note;el("back").disabled=pos===0;el("next").textContent=pos===rows.length-1?"Concludi":"Avanti";update();el("phrase").focus()}
+function finish(done){page("rest");el("heading").textContent=done?"Grazie!":"Parte completata";
+el("message").textContent=done?"Scarica le risposte con il pulsante qui sotto. Il file non è ancora stato inviato.":"Puoi continuare subito oppure scaricare le risposte per riprendere più tardi.";
+el("resume").hidden=done}
+for(const v of [1,2,3,4,5,"?"]){const b=v==="?"?el("unknown"):document.createElement("button");if(v!=="?"){b.textContent=v;el("ratings").append(b)}
+b.dataset.score=v;b.onclick=()=>{const a=answers[pos];a.rating=v;if(!needed(a,pos)){a.sense="";el("sense").value=""}dirty=true;update()}}
+el("sense").onchange=e=>{answers[pos].sense=e.target.value;dirty=true;update()};
+el("note").oninput=e=>{answers[pos].note=e.target.value;dirty=true;refreshStatus()};
+el("start").onclick=show;el("help").onclick=()=>{page("intro");el("start").textContent="Torna alla frase"};
+el("back").onclick=()=>{if(pos>0){pos--;show()}};
+el("next").onclick=()=>{if(!valid(answers[pos],pos)){tell(answers[pos].rating===null?"Scegli un giudizio.":"Indica in che senso hai interpretato la parola oppure scegli «Non saprei».");return}
+if((pos+1)%size===0){finish(pos===rows.length-1);return}pos++;show()};
+el("resume").onclick=()=>{pos++;show()};el("review").onclick=show;
+el("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({version,answers})],{type:"application/json"}));
+a.download="risposte-"+version+"-"+answers.filter(valid).length+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);dirty=false;tell("Controlla che il file sia nella cartella dei download prima di chiudere.")};
+el("open").onclick=()=>el("file").click();
+el("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";
+try{const data=JSON.parse(await f.text());if(data.version!==version||!Array.isArray(data.answers)||data.answers.length!==rows.length||!data.answers.every((a,i)=>a.id===rows[i].id&&[null,1,2,3,4,5,"?"].includes(a.rating)&&typeof a.note==="string"&&a.note.length<=400&&(a.sense===""||(needed(a,i)&&menus[rows[i].menu].includes(a.sense)))))throw Error();
+if(dirty&&!confirm("Sostituire le risposte non salvate con quelle del file?"))return;
+answers=data.answers;dirty=false;pos=answers.findIndex((a,i)=>!valid(a,i));if(pos===-1){pos=rows.length-1;finish(true)}else show()
+}catch{tell("File non valido o relativo a un altro fascicolo. Le risposte non sono cambiate.")}};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=""}};refreshStatus();
+</script></body></html>

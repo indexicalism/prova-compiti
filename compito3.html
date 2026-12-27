@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Che confronti possiamo fare? (prova)</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{overflow-x:clip;overflow-wrap:anywhere;margin:0;font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;background:#fafafa}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.banner{background:#fff4c2;border-bottom:1px solid #e6d27a;font-size:14px}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;z-index:2}
+.bar .wrap{display:flex;gap:12px;align-items:center;padding:8px 16px;font-size:14px;flex-wrap:wrap}
+h1{font-size:24px;margin:8px 0} h2{font-size:28px;margin:4px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px} td{border-top:1px solid #e3e3e3;padding:6px 8px 6px 0;vertical-align:top}
+.dict{display:inline-block;margin:4px 0 12px;padding:8px 14px;border-radius:8px;background:#0b57d0;color:#fff;text-decoration:none;font-weight:600}
+.dict.missing{background:#999}
+.anote{background:#fff4c2;border:1px solid #e6d27a;border-radius:6px;padding:6px 10px;font-size:14px;margin:4px 0 10px}
+.sense{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 14px;margin:12px 0}
+.sense h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between}
+.q{font-weight:600;margin:12px 0 2px} .hint{color:#555;font-size:14px;margin:0 0 6px}
+label.c{display:block;padding:4px 0} label.c input{margin-right:8px}
+textarea,input[type=text]{width:100%;font:inherit;padding:6px 8px;border:1px solid #bbb;border-radius:6px}
+textarea{min-height:52px;margin:2px 0 6px 26px;width:calc(100% - 26px)}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #999;background:#fff;cursor:pointer}
+button.main{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+.nav{display:flex;gap:10px;justify-content:space-between;margin:18px 0 40px;flex-wrap:wrap}
+.link{border:none;background:none;color:#0b57d0;padding:0;font-size:14px}
+select{font:inherit;font-size:14px;max-width:220px}
+</style></head><body>
+<div class="banner"><div class="wrap"><b>Prova delle istruzioni.</b> Sei parole di esempio: le risposte non vengono salvate né usate. Rispondi come se fosse vero.</div></div>
+<div class="bar"><div class="wrap"><span id="where"></span><label>Vai a: <select id="jump"></select></label></div></div>
+<div class="wrap" id="main"></div>
+<script>
+const D = {"words": [{"w": "miele", "u": "https://www.treccani.it/vocabolario/miele/", "n": ""}, {"w": "chiodo", "u": "https://www.treccani.it/vocabolario/chiodo/", "n": ""}, {"w": "gentilezza", "u": "https://www.treccani.it/vocabolario/gentilezza/", "n": ""}, {"w": "nebbia", "u": "https://www.treccani.it/vocabolario/nebbia/", "n": ""}, {"w": "democrazia", "u": "https://www.treccani.it/vocabolario/democrazia/", "n": ""}, {"w": "ombrello", "u": "https://www.treccani.it/vocabolario/ombrello/", "n": ""}], "compare": ["Una qualità o uno stato può essere più o meno intenso.", "Qualcosa può contenere una proporzione maggiore o minore di questa sostanza.", "Qualcosa può essere presente in una parte più o meno grande di una superficie o di uno spazio.", "Nessuno di questi confronti mi sembra naturale.", "Non saprei."], "kind": ["Un materiale (cotone)", "Una cosa concreta (sedia)", "Nessuno dei due (nostalgia)", "Non saprei"]};
+const N = D.words.length; let cur = 0;
+const $ = s => document.querySelector(s);
+const el = (t, a = {}, ...k) => { const x = document.createElement(t); for (const [n, v] of Object.entries(a)) (n === 'text' ? x.textContent = v : n === 'html' ? x.innerHTML = v : x.setAttribute(n, v)); k.forEach(c => c && x.append(c)); return x; };
+const INTRO = `<h1>Che confronti possiamo fare?</h1>
+<p>Per ogni parola trovi un collegamento alla sua voce nel vocabolario (di solito il Vocabolario Treccani; per un paio di parole che il Treccani non ha, il De Mauro). Leggi tutta la voce, poi rispondi a due domande per ciascun significato. Puoi raggruppare i significati per i quali daresti le stesse risposte.</p>
+<p class="q">1. Che confronti possiamo fare?</p>
+<p>Ti vengono in mente due persone o due cose che potresti confrontare sotto uno degli aspetti indicati qui sotto? Puoi scegliere più risposte. Per ciascuna scrivi un esempio, indicando che cosa confronti e in che cosa consiste la differenza.</p>
+<table><tr><td>Una qualità o uno stato può essere più o meno intenso.</td><td><i>Nostalgia. Due persone possono provare nostalgia, una più dell&#x27;altra.</i></td></tr><tr><td>Qualcosa può contenere una proporzione maggiore o minore di questa sostanza.</td><td><i>Cacao. A parità di peso, un impasto può contenere più cacao dell&#x27;altro.</i></td></tr><tr><td>Qualcosa può essere presente in una parte più o meno grande di una superficie o di uno spazio.</td><td><i>Papavero. I papaveri possono occupare una parte maggiore di un prato che di un altro.</i></td></tr><tr><td>Nessuno di questi confronti mi sembra naturale.</td><td><i>Martedì. Non mi viene in mente un confronto di questo tipo.</i></td></tr><tr><td>Non saprei.</td><td><i>Banco. Non capisco quale significato sia pertinente.</i></td></tr></table>
+<p class="q">2. In questo significato la parola indica un materiale o una cosa concreta?</p>
+<p>Un materiale (<i>cotone</i>) · Una cosa concreta (<i>sedia</i>) · Nessuno dei due (<i>nostalgia</i>) · Non saprei</p>`;
+function sense(k) {
+  const b = el('div', {class: 'sense'});
+  const h = el('h3', {}, el('span', {text: 'Significato ' + k}));
+  if (k > 1) h.append(el('button', {class: 'link', type: 'button', text: 'Rimuovi'}));
+  b.append(h, el('p', {class: 'q', text: 'A quale significato ti riferisci?'}),
+    el('p', {class: 'hint', text: 'Indica il numero e l’eventuale lettera (per esempio 2b). Se la voce ha un solo significato, scrivi «unico». Se i significati non sono numerati, scrivi poche parole per identificarlo.'}),
+    el('input', {type: 'text'}),
+    el('p', {class: 'q', text: '1. Che confronti possiamo fare?'}),
+    el('p', {class: 'hint', text: 'Puoi scegliere più risposte. Per ogni confronto scelto, scrivi un esempio indicando che cosa confronti e in che cosa consiste la differenza.'}));
+  D.compare.forEach((t, i) => {
+    const cb = el('input', {type: 'checkbox'}); const lab = el('label', {class: 'c'}, cb, document.createTextNode(t)); b.append(lab);
+    if (i < 3) { const ta = el('textarea', {placeholder: 'Esempio: che cosa confronti e in che cosa consiste la differenza'}); ta.hidden = true; b.append(ta); cb.addEventListener('change', () => ta.hidden = !cb.checked); }
+    cb.dataset.i = i;
+    cb.addEventListener('change', () => { if (!cb.checked) return; b.querySelectorAll('input[type=checkbox]').forEach(o => { if (o !== cb && (i >= 3 || +o.dataset.i >= 3)) { o.checked = false; o.dispatchEvent(new Event('change')); } }); });
+  });
+  b.append(el('p', {class: 'q', text: '2. In questo significato la parola indica un materiale o una cosa concreta?'}));
+  const g = 'k' + Math.random().toString(36).slice(2);
+  D.kind.forEach(t => b.append(el('label', {class: 'c'}, el('input', {type: 'radio', name: g}), document.createTextNode(t))));
+  const rm = h.querySelector('button'); if (rm) rm.addEventListener('click', () => { b.remove(); renumber(); });
+  return b;
+}
+function renumber() { document.querySelectorAll('.sense h3 span').forEach((s, i) => s.textContent = 'Significato ' + (i + 1)); }
+function render() {
+  const m = $('#main'); m.textContent = ''; scrollTo(0, 0);
+  $('#jump').value = cur;
+  if (cur === 0) { $('#where').textContent = 'Istruzioni'; m.innerHTML = INTRO; m.append(el('div', {class: 'nav'}, el('span'), el('button', {class: 'main', type: 'button', text: 'Comincia'}))); m.querySelector('.nav .main').onclick = () => go(1); return; }
+  if (cur === N + 1) {
+    $('#where').textContent = 'Fine';
+    m.append(el('h1', {text: 'Hai finito le parole.'}),
+      el('p', {html: '<b>Le risposte sulle parole sono ora chiuse e non si possono più cambiare.</b>'}),
+      el('p', {class: 'q', text: 'Prima di finire'}),
+      el('p', {text: 'A volte il vocabolario, oltre a spiegare una parola, ne riporta altre della stessa famiglia. Per esempio, alla voce «scarpa» potresti trovare anche «scarpina».'}),
+      '');
+    const q1 = el('div'), q2 = el('div'), q3 = el('div');
+    q1.append(el('p', {class: 'q', text: '1. Leggendo le voci del vocabolario, hai notato parole di questo tipo?'}));
+    ['Sì', 'No', 'Non ricordo'].forEach(t => q1.append(el('label', {class: 'c'}, el('input', {type: 'radio', name: 'seen', value: t}), document.createTextNode(t))));
+    q2.append(el('p', {class: 'q', text: '2. Qualcuna di queste parole ti ha suggerito un confronto o ti ha fatto cambiare idea su una risposta?'}));
+    ['Sì', 'No', 'Non saprei'].forEach(t => q2.append(el('label', {class: 'c'}, el('input', {type: 'radio', name: 'infl', value: t}), document.createTextNode(t))));
+    q3.append(el('p', {class: 'q', text: 'Se ti ricordi, puoi fare un esempio? Quale parola hai visto e in che modo ti ha aiutato a rispondere? (Facoltativo)'}), el('textarea', {}));
+    q2.hidden = true; q3.hidden = true;
+    q1.addEventListener('change', ev => { const yes = ev.target.value === 'Sì'; q2.hidden = !yes; if (!yes) { q2.querySelectorAll('input').forEach(i => i.checked = false); q3.hidden = true; } });
+    q2.addEventListener('change', ev => { q3.hidden = ev.target.value !== 'Sì'; });
+    m.append(q1, q2, q3, el('div', {class: 'nav'}, el('button', {type: 'button', text: 'Indietro'}), el('button', {class: 'main', type: 'button', text: 'Ho finito'})));
+    m.querySelector('.nav button').onclick = () => go(N);
+    m.querySelector('.nav .main').onclick = () => {
+      m.innerHTML = '';
+      m.append(el('h1', {text: 'Grazie!'}), el('p', {text: 'Hai finito la prova. Le risposte non vengono salvate: puoi chiudere la pagina. Poi dimmi che cosa non era chiaro.'}));
+      $('#where').textContent = 'Fine'; window.scrollTo(0, 0);
+    };
+    return;
+  }
+  const w = D.words[cur - 1];
+  $('#where').textContent = 'Parola ' + cur + ' di ' + N;
+  m.append(el('h2', {text: w.w}));
+  m.append(w.u ? el('a', {class: 'dict', href: w.u, target: '_blank', rel: 'noopener noreferrer', text: 'Apri la voce del vocabolario ↗'})
+               : el('span', {class: 'dict missing', text: 'Apri la voce del vocabolario ↗'}));
+  if (w.n) m.append(el('div', {class: 'anote', text: 'Nota per l’autore: ' + w.n}));
+  m.append(el('p', {text: 'Leggi tutta la voce. Puoi raggruppare i significati per i quali daresti le stesse risposte a entrambe le domande.'}));
+  const box = el('div'); box.append(sense(1)); m.append(box);
+  const add = el('button', {type: 'button', text: '+ Aggiungi un altro significato'});
+  add.onclick = () => { box.append(sense(box.children.length + 1)); };
+  m.append(add, el('div', {class: 'nav'}, el('button', {type: 'button', text: 'Indietro'}), el('button', {class: 'main', type: 'button', text: 'Ho considerato tutti i significati. Avanti'})));
+  const [back, next] = m.querySelectorAll('.nav button'); back.onclick = () => go(cur - 1); next.onclick = () => go(cur + 1);
+}
+function go(p) { cur = Math.max(0, Math.min(N + 1, p)); render(); }
+const j = $('#jump'); j.append(el('option', {value: 0, text: 'Istruzioni'}));
+D.words.forEach((w, i) => j.append(el('option', {value: i + 1, text: (i + 1) + '. ' + w.w + (w.n ? ' ⚠' : '')})));
+j.append(el('option', {value: N + 1, text: 'Fine'})); j.onchange = () => go(+j.value);
+render();
+</script></body></html>
